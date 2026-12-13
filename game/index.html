@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glowmaze — The Sunken Lantern</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud-top">
+    <div id="brand">
+      <span id="brand-lantern" aria-hidden="true"></span>
+      <div>
+        <h1>GLOWMAZE</h1>
+        <p>The Sunken Lantern</p>
+      </div>
+    </div>
+    <div class="hud-stats" role="status" aria-label="Run statistics">
+      <div class="stat"><span class="stat-label">LEVEL</span><strong id="hud-level">1 · Shallow Halls</strong></div>
+      <div class="stat"><span class="stat-label">TIME</span><strong id="hud-time">0:00.0</strong></div>
+      <div class="stat"><span class="stat-label">STEPS</span><strong id="hud-steps">0</strong></div>
+      <div class="stat"><span class="stat-label">EMBERS</span><strong id="hud-embers">0 / 8</strong></div>
+      <div class="stat"><span class="stat-label">SCORE</span><strong id="hud-score">0</strong></div>
+      <div class="stat"><span class="stat-label">KEY</span><strong id="hud-key">— missing —</strong></div>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section id="maze-wrap">
+      <canvas id="maze-canvas" width="880" height="600" aria-label="The maze. Use W A S D or arrow keys to walk, or click a corridor to walk there."></canvas>
+      <div id="toast" hidden></div>
+
+      <div id="overlay-title" class="overlay">
+        <div class="overlay-card">
+          <p class="overlay-kicker">A LANTERN, A KEY, AND A WAY OUT</p>
+          <h2>GLOWMAZE</h2>
+          <p class="overlay-sub">The Sunken Lantern</p>
+          <p class="overlay-text">The halls below the harbour have swallowed your light. Carry the
+            lantern through the maze, fill your map as you walk, steal back the scattered
+            <b class="ember-word">embers</b>, find the <b class="key-word">brass key</b>, and open the
+            <b class="exit-word">golden exit portal</b> — before the wardens catch your glow.</p>
+          <ul class="how-to">
+            <li><kbd>W A S D</kbd> / <kbd>←↑↓→</kbd> walk &nbsp;·&nbsp; <kbd>Shift</kbd> sprint</li>
+            <li><kbd>Mouse click</kbd> a corridor to walk there</li>
+            <li><kbd>F</kbd> burn a flare to reveal the route &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>R</kbd> restart &nbsp;·&nbsp; <kbd>M</kbd> mute</li>
+          </ul>
+          <button id="btn-start" class="big-button" type="button">▶ &nbsp;Light the lantern</button>
+          <p class="overlay-foot">Every run is timed and counted. Wrong turns cost you both.</p>
+        </div>
+      </div>
+
+      <div id="overlay-pause" class="overlay" hidden>
+        <div class="overlay-card small-card">
+          <h2>Paused</h2>
+          <p class="overlay-text">The lantern waits. The wardens, politely, wait too.</p>
+          <button id="btn-resume" class="big-button" type="button">▶ &nbsp;Keep walking</button>
+          <button id="btn-restart-pause" class="ghost-button" type="button">Restart this level</button>
+        </div>
+      </div>
+
+      <div id="overlay-win" class="overlay" hidden>
+        <div class="overlay-card">
+          <p class="overlay-kicker">THE PORTAL OPENS</p>
+          <h2 id="win-title">You found the way out!</h2>
+          <div id="win-stars" aria-label="Star rating">★★★</div>
+          <table id="win-stats">
+            <tr><td>Time</td><td id="win-time">0:00.0</td><td>Par</td><td id="win-par">0:00</td></tr>
+            <tr><td>Steps</td><td id="win-steps">0</td><td>Shortest route</td><td id="win-route">0</td></tr>
+            <tr><td>Embers</td><td id="win-embers">0 / 8</td><td>Map explored</td><td id="win-map">0%</td></tr>
+            <tr><td>Warden catches</td><td id="win-catches">0</td><td>Flares burned</td><td id="win-flares">0</td></tr>
+          </table>
+          <p id="win-score-line">Level score <strong id="win-score">0</strong> · Total <strong id="win-total">0</strong></p>
+          <button id="btn-next" class="big-button" type="button">Descend to the next level ▼</button>
+          <button id="btn-replay" class="ghost-button" type="button">Replay for a better time</button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="sidebar">
+      <div class="panel" id="map-panel">
+        <div class="panel-head"><h3>🗺 MAP — FILLS AS YOU GO</h3><span id="map-percent">0% explored</span></div>
+        <canvas id="minimap-canvas" width="272" height="166" aria-label="Explored map"></canvas>
+        <div class="map-legend">
+          <span><i class="dot dot-you"></i>you</span>
+          <span><i class="dot dot-exit"></i>exit portal</span>
+          <span><i class="dot dot-key"></i>brass key</span>
+          <span><i class="dot dot-warden"></i>warden</span>
+        </div>
+      </div>
+
+      <div class="panel" id="objective-panel">
+        <h3>OBJECTIVE</h3>
+        <p id="objective-text">Find the brass key, then reach the golden exit portal.</p>
+        <div id="stamina-row"><span>Lantern sprint</span><div id="stamina-bar"><div id="stamina-fill"></div></div></div>
+        <div id="flare-row"><span>Flares</span><strong id="flare-count">●●●</strong></div>
+      </div>
+
+      <div class="panel" id="controls-panel">
+        <h3>CONTROLS</h3>
+        <ul>
+          <li><kbd>WASD</kbd>/<kbd>arrows</kbd> walk · <kbd>Shift</kbd> sprint</li>
+          <li><kbd>Click</kbd> a corridor — walk there</li>
+          <li><kbd>F</kbd> flare route · <kbd>P</kbd> pause · <kbd>R</kbd> restart</li>
+        </ul>
+        <div class="button-row">
+          <button id="btn-flare" type="button">✦ Flare (F)</button>
+          <button id="btn-pause" type="button">❚❚ Pause</button>
+          <button id="btn-restart" type="button">↺ Restart</button>
+          <button id="btn-mute" type="button">🔊 Sound</button>
+        </div>
+        <div class="button-row">
+          <button id="btn-new-maze" type="button">🎲 New maze, same level</button>
+        </div>
+      </div>
+
+      <div class="panel" id="best-panel">
+        <h3>BEST RUNS THIS VISIT</h3>
+        <p id="best-text">No escapes yet. The portal is waiting.</p>
+      </div>
+    </aside>
+  </main>
+</div>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
